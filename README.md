@@ -1,4 +1,4 @@
-# 💰 FinTrack — Personal Finance Tracker
+# FinTrack — Personal Finance Tracker
 
 A clean, fully client-side personal finance tracker built with vanilla HTML, CSS, and JavaScript. No frameworks, no backend, no installation required.
 
