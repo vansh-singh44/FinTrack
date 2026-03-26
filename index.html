@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Finance Tracker</title>
+  <link rel="stylesheet" href="style.css"/>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="logo">FinTrack</div>
+    <nav>
+      <button class="nav-btn active" data-tab="dashboard">
+        <span class="nav-icon">📊</span> Dashboard
+      </button>
+      <button class="nav-btn" data-tab="transactions">
+        <span class="nav-icon">💳</span> Transactions
+      </button>
+      <button class="nav-btn" data-tab="analytics">
+        <span class="nav-icon">📈</span> Analytics
+      </button>
+      <button class="nav-btn" data-tab="savings">
+        <span class="nav-icon">🏦</span> Monthly Savings
+      </button>
+    </nav>
+    <button class="reset-btn" id="reset-data">🗑️ Clear All Data</button>
+  </aside>
+
+  <!-- Main -->
+  <main class="main-content">
+
+    <!-- ── DASHBOARD ── -->
+    <section id="tab-dashboard" class="tab active">
+      <div class="page-header">
+        <h2>Dashboard</h2>
+        <button class="btn-primary" id="open-add-modal">+ Add Transaction</button>
+      </div>
+
+      <div class="summary-grid">
+        <div class="card card-balance">
+          <p class="card-label">Net Balance</p>
+          <h3 id="balance">$0.00</h3>
+        </div>
+        <div class="card card-income">
+          <p class="card-label">Total Income</p>
+          <h3 id="total-income">$0.00</h3>
+        </div>
+        <div class="card card-expense">
+          <p class="card-label">Total Expenses</p>
+          <h3 id="total-expense">$0.00</h3>
+        </div>
+        <div class="card card-savings">
+          <p class="card-label">This Month Savings</p>
+          <h3 id="month-savings">$0.00</h3>
+        </div>
+      </div>
+
+      <div class="charts-row">
+        <div class="chart-card wide">
+          <p class="chart-title">Monthly Income vs Expenses</p>
+          <canvas id="bar-chart"></canvas>
+        </div>
+        <div class="chart-card">
+          <p class="chart-title">Spending by Category</p>
+          <canvas id="pie-chart"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── TRANSACTIONS ── -->
+    <section id="tab-transactions" class="tab">
+      <div class="page-header">
+        <h2>Transactions</h2>
+        <button class="btn-primary" id="open-add-modal-2">+ Add Transaction</button>
+      </div>
+
+      <div class="filters">
+        <input type="text" id="search" placeholder="🔍  Search description or category…"/>
+        <select id="filter-month">
+          <option value="">All Months</option>
+        </select>
+        <select id="filter-type">
+          <option value="">All Types</option>
+          <option value="income">Income</option>
+          <option value="expense">Expense</option>
+        </select>
+      </div>
+
+      <ul id="transaction-list"></ul>
+    </section>
+
+    <!-- ── ANALYTICS ── -->
+    <section id="tab-analytics" class="tab">
+      <div class="page-header"><h2>Analytics</h2></div>
+
+      <div class="charts-row">
+        <div class="chart-card wide">
+          <p class="chart-title">Balance Trend (Last 6 Months)</p>
+          <canvas id="line-chart"></canvas>
+        </div>
+        <div class="chart-card">
+          <p class="chart-title">Income vs Expense Split</p>
+          <canvas id="donut-chart"></canvas>
+        </div>
+      </div>
+
+      <div class="table-card">
+        <p class="chart-title">Category Breakdown</p>
+        <table id="cat-table">
+          <thead><tr><th>Category</th><th>Type</th><th>Total</th><th>% of Type</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ── MONTHLY SAVINGS ── -->
+    <section id="tab-savings" class="tab">
+      <div class="page-header"><h2>Monthly Savings</h2></div>
+      <div class="chart-card" style="max-width:700px">
+        <p class="chart-title">Savings per Month</p>
+        <canvas id="savings-chart"></canvas>
+      </div>
+      <div class="table-card" style="max-width:700px;margin-top:24px">
+        <table id="savings-table">
+          <thead><tr><th>Month</th><th>Income</th><th>Expenses</th><th>Savings</th><th>Rate</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ── MODAL ── -->
+  <div id="modal-overlay" class="modal-overlay hidden">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="modal-title">Add Transaction</h3>
+        <button class="modal-close" id="close-modal">✕</button>
+      </div>
+      <form id="transaction-form">
+        <input type="hidden" id="edit-id"/>
+        <div class="form-row">
+          <label>Description</label>
+          <input type="text" id="desc" placeholder="e.g. Grocery shopping" required/>
+        </div>
+        <div class="form-row">
+          <label>Amount ($)</label>
+          <input type="number" id="amount" placeholder="0.00" step="0.01" min="0.01" required/>
+        </div>
+        <div class="form-row two-col">
+          <div>
+            <label>Type</label>
+            <select id="type">
+              <option value="income">Income</option>
+              <option value="expense">Expense</option>
+            </select>
+          </div>
+          <div>
+            <label>Category</label>
+            <select id="category">
+              <option value="Salary">Salary</option>
+              <option value="Freelance">Freelance</option>
+              <option value="Investment">Investment</option>
+              <option value="Food">Food</option>
+              <option value="Transport">Transport</option>
+              <option value="Shopping">Shopping</option>
+              <option value="Health">Health</option>
+              <option value="Entertainment">Entertainment</option>
+              <option value="Bills">Bills</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row">
+          <label>Date</label>
+          <input type="date" id="date" required/>
+        </div>
+        <div class="form-row">
+          <label>Note (optional)</label>
+          <input type="text" id="note" placeholder="Any extra detail…"/>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn-secondary" id="cancel-modal">Cancel</button>
+          <button type="submit" class="btn-primary" id="submit-btn">Add Transaction</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
