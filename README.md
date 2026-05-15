@@ -1,6 +1,8 @@
 # FinTrack — Personal Finance Tracker
 
 A clean, fully client-side personal finance tracker built with vanilla HTML, CSS, and JavaScript. No frameworks, no backend, no installation required.
+## Live Demo  
+[View Project](https://vansh-singh44.github.io/FinTrack/)
 
 ---
 
